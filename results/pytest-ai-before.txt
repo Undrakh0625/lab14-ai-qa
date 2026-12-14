@@ -1,0 +1,405 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/undrakherdenetsogt/Documents/lab14-ai-qa/venv/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/undrakherdenetsogt/Documents/lab14-ai-qa
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests_ai/test_validators.py::test_is_valid_email[user@example.com-True] PASSED [  2%]
+tests_ai/test_validators.py::test_is_valid_email[a@b.co-True] PASSED     [  5%]
+tests_ai/test_validators.py::test_is_valid_email[first.last@sub.domain.mn-True] PASSED [  8%]
+tests_ai/test_validators.py::test_is_valid_email[user@mytest.com-True] PASSED [ 11%]
+tests_ai/test_validators.py::test_is_valid_email[user@test.com.mn-True] PASSED [ 14%]
+tests_ai/test_validators.py::test_is_valid_email[test.com@example.com-True] PASSED [ 17%]
+tests_ai/test_validators.py::test_is_valid_email[-False] PASSED          [ 20%]
+tests_ai/test_validators.py::test_is_valid_email[userexample.com-False] PASSED [ 23%]
+tests_ai/test_validators.py::test_is_valid_email[user@@example.com-False] FAILED [ 26%]
+tests_ai/test_validators.py::test_is_valid_email[user@sub@example.com-False] FAILED [ 29%]
+tests_ai/test_validators.py::test_is_valid_email[user@localhost-False] FAILED [ 32%]
+tests_ai/test_validators.py::test_is_valid_email[user.name@domain-False] FAILED [ 35%]
+tests_ai/test_validators.py::test_is_valid_email[user@-False] FAILED     [ 38%]
+tests_ai/test_validators.py::test_is_valid_email[@example.com-False] FAILED [ 41%]
+tests_ai/test_validators.py::test_is_valid_email[@b.co-False] FAILED     [ 44%]
+tests_ai/test_validators.py::test_is_valid_email[user@test.com-False] PASSED [ 47%]
+tests_ai/test_validators.py::test_is_valid_email[USER@TEST.COM-False] FAILED [ 50%]
+tests_ai/test_validators.py::test_is_valid_email[admin@sub.test.com-False] FAILED [ 52%]
+tests_ai/test_validators.py::test_password_strength[-weak] PASSED        [ 55%]
+tests_ai/test_validators.py::test_password_strength[a-weak] PASSED       [ 58%]
+tests_ai/test_validators.py::test_password_strength[1234567-weak] PASSED [ 61%]
+tests_ai/test_validators.py::test_password_strength[abcdefg-weak] PASSED [ 64%]
+tests_ai/test_validators.py::test_password_strength[abc1234-weak] PASSED [ 67%]
+tests_ai/test_validators.py::test_password_strength[abcdefgh-medium] PASSED [ 70%]
+tests_ai/test_validators.py::test_password_strength[ABCDEFGH-medium] PASSED [ 73%]
+tests_ai/test_validators.py::test_password_strength[12345678-medium] PASSED [ 76%]
+tests_ai/test_validators.py::test_password_strength[!@#$%^&*-medium] PASSED [ 79%]
+tests_ai/test_validators.py::test_password_strength[abcd!@#$-medium] PASSED [ 82%]
+tests_ai/test_validators.py::test_password_strength[1234!@#$-medium] PASSED [ 85%]
+tests_ai/test_validators.py::test_password_strength[abcdefghij-medium] PASSED [ 88%]
+tests_ai/test_validators.py::test_password_strength[abcdefg1-strong] PASSED [ 91%]
+tests_ai/test_validators.py::test_password_strength[1234567a-strong] PASSED [ 94%]
+tests_ai/test_validators.py::test_password_strength[A1!@#$%^-strong] PASSED [ 97%]
+tests_ai/test_validators.py::test_password_strength[Passw0rd123-strong] PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________ test_is_valid_email[user@@example.com-False] _________________
+
+email = 'user@@example.com', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('user@@example.com')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+_______________ test_is_valid_email[user@sub@example.com-False] ________________
+
+email = 'user@sub@example.com', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('user@sub@example.com')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+__________________ test_is_valid_email[user@localhost-False] ___________________
+
+email = 'user@localhost', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('user@localhost')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+_________________ test_is_valid_email[user.name@domain-False] __________________
+
+email = 'user.name@domain', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('user.name@domain')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+_______________________ test_is_valid_email[user@-False] _______________________
+
+email = 'user@', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('user@')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+___________________ test_is_valid_email[@example.com-False] ____________________
+
+email = '@example.com', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('@example.com')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+_______________________ test_is_valid_email[@b.co-False] _______________________
+
+email = '@b.co', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('@b.co')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+___________________ test_is_valid_email[USER@TEST.COM-False] ___________________
+
+email = 'USER@TEST.COM', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('USER@TEST.COM')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+________________ test_is_valid_email[admin@sub.test.com-False] _________________
+
+email = 'admin@sub.test.com', expected = False
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            # Хүчинтэй и-мэйл хаягууд (Бүх 4 нөхцөл биелсэн)
+            ("user@example.com", True),
+            ("a@b.co", True),  # Хамгийн богино зааг утга (local=1, domain=b.co)
+            ("first.last@sub.domain.mn", True),  # Олон цэгтэй домэйн болон local хэсэг
+            ("user@mytest.com", True),  # test.com биш төстэй домэйн
+            ("user@test.com.mn", True),  # test.com-оор эхэлсэн өөр домэйн
+            ("test.com@example.com", True),  # local хэсэгт test.com орсон
+            # 1. '@' тэмдэгт яг НЭГ байх ёстой
+            ("", False),  # Хоосон тэмдэгт мөр
+            ("userexample.com", False),  # '@' огт байхгүй
+            ("user@@example.com", False),  # Дараалсан хоёр '@'
+            ("user@sub@example.com", False),  # Хоёр '@' тэмдэгттэй
+            # 2. '@'-ийн ДАРААХ хэсэгт дор хаяж нэг '.' байх ёстой
+            ("user@localhost", False),  # Домэйнд цэг байхгүй
+            ("user.name@domain", False),  # Цэг зөвхөн '@'-ийн өмнө байгаа
+            ("user@", False),  # Домэйн хэсэг хоосон
+            # 3. '@'-ийн өмнөх хэсэг хоосон биш байх ёстой
+            ("@example.com", False),  # Local хэсэг хоосон
+            ("@b.co", False),  # Local хэсэг хоосон (зааг утга)
+            # 4. test.com домэйныг хүлээж авахгүй
+            ("user@test.com", False),  # Яг test.com домэйн
+            ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
+            ("admin@sub.test.com", False),  # test.com дэд домэйн
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert validators.is_valid_email(email) is expected
+E       AssertionError: assert True is False
+E        +  where True = <function is_valid_email at 0x10a8cd300>('admin@sub.test.com')
+E        +    where <function is_valid_email at 0x10a8cd300> = validators.is_valid_email
+
+tests_ai/test_validators.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED tests_ai/test_validators.py::test_is_valid_email[user@@example.com-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[user@sub@example.com-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[user@localhost-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[user.name@domain-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[user@-False] - Assert...
+FAILED tests_ai/test_validators.py::test_is_valid_email[@example.com-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[@b.co-False] - Assert...
+FAILED tests_ai/test_validators.py::test_is_valid_email[USER@TEST.COM-False]
+FAILED tests_ai/test_validators.py::test_is_valid_email[admin@sub.test.com-False]
+========================= 9 failed, 25 passed in 0.07s =========================
