@@ -14,8 +14,6 @@ test(`id локатор — ${DEMO}`, async ({ page }) => {
   await page.locator('#loginBtn').click();
 });
 
-// TODO Ажил 3: AI-ийн санал болгосон (self-healing) локатортой тест
-// TODO Ажил 3: getByRole('button', { name: 'Нэвтрэх' }) семантик локатортой тест
 
 // Ажил 3 — self-healing: Gemini-ийн санал болгосон локатор (Python-оос TS руу хөрвүүлсэн).
 // form.auth-form зөвхөн шинэчилсэн дизайнд байгаа тул demo-v2.html-ийг шууд заана.
