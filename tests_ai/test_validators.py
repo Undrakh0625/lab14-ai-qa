@@ -27,7 +27,9 @@ import validators
         # 4. test.com домэйныг хүлээж авахгүй
         ("user@test.com", False),  # Яг test.com домэйн
         ("USER@TEST.COM", False),  # Том үсгээр бичигдсэн test.com домэйн
-        ("admin@sub.test.com", False),  # test.com дэд домэйн
+        # Спек тодорхойгүй: спек яг "test.com" домэйныг л хаадаг. Дэд домэйныг хаах нь
+        # толинд байхгүй дүрэм зохиох болох тул хүлээж авна гэсэн тайлбарыг сонгосон.
+        ("admin@sub.test.com", True),  # test.com дэд домэйн
     ],
 )
 def test_is_valid_email(email, expected):
